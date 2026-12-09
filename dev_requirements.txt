@@ -1,2 +1,4 @@
 -r requirements.txt
 tavern==3.7.*
+pytest==8.3.*
+testcontainers[postgres]==4.9.*
