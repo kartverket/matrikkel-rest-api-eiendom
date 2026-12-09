@@ -222,7 +222,7 @@ def liveness():
 @app.route('/healthz')
 def readiness():
     response = make_response()
-    if db.DbConn().perform_query_format_response(db.Queries.readiness()):
+    if db.DbConn(retries=1).perform_query_format_response(db.Queries.readiness()):
         response.status_code = 200
     else:
         response.status_code = 500
