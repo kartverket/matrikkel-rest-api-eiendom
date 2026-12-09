@@ -149,13 +149,19 @@ class ConstructSql:
         self.query_input.append(self.bruksnummer)
 
     def _create_festenummer_sql(self):
-        if not self.festenummer:
+        if self.festenummer is None:
+            return
+        if int(self.festenummer) == 0:  # stored as NULL in the database
+            self.queries.append('festenummer IS NULL')
             return
         self.queries.append('festenummer = %s')
         self.query_input.append(self.festenummer)
 
     def _create_seksjonsnummer_sql(self):
-        if not self.seksjonsnummer:
+        if self.seksjonsnummer is None:
+            return
+        if int(self.seksjonsnummer) == 0:  # stored as NULL in the database
+            self.queries.append('seksjonsnummer IS NULL')
             return
         self.queries.append('seksjonsnummer = %s')
         self.query_input.append(self.seksjonsnummer)
@@ -205,8 +211,6 @@ class ConstructSql:
                     int(number)  # check kommunenummer, but keep as string
                 else:
                     number = int(number)
-                if number == 0:  # stored as NULL in the database
-                    number = None
                 numbers_valid.append(number)
             except Exception as e:
                 logger.warning(e)
@@ -218,7 +222,7 @@ class ConstructSql:
         self.kommunenummer = numbers_valid[0].strip()
         self.gardsnummer = numbers_valid[1]
         self.bruksnummer = numbers_valid[2]
-        if num_elements > 3 and numbers_valid[3]:
+        if num_elements > 3:
             self.festenummer = numbers_valid[3]
-        if num_elements > 4 and numbers_valid[4]:
+        if num_elements > 4:
             self.seksjonsnummer = numbers_valid[4]
