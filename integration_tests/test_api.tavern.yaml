@@ -310,6 +310,99 @@ stages:
 
 ---
 
+test_name: festenummer 0 i matrikkelstreng gir kun grunneiendommen, ikke festegrunner
+
+strict:
+  - headers:off
+  - json:on
+
+stages:
+  - name: get
+    request:
+      url: "{tavern.env_vars.TAVERN_TEST_URL}/geokoding"
+      params:
+        matrikkelnummer: '3413-325/2/0'
+      method: GET
+      timeout: 1
+      headers:
+        content-type: application/json
+    response:
+      status_code: 200
+      json:
+        type: 'FeatureCollection'
+        features:
+          - type: 'Feature'
+            properties:
+              kommunenummer: '3413'
+              gardsnummer: 325
+              bruksnummer: 2
+              festenummer: 0
+              seksjonsnummer: !anything
+              hovedområde: !anything
+              lokalid: !anything
+              oppdateringsdato: !anything
+              teigmedflerematrikkelenheter: !anything
+              uregistrertjordsameie: !anything
+              objekttype: 'Teig'
+              matrikkelnummertekst: "325/2"
+              nøyaktighetsklasseteig: !anything
+            geometry: !anything
+
+---
+
+test_name: festenummer 0 som eget søkeparameter gir kun grunneiendommen
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: get
+    request:
+      url: "{tavern.env_vars.TAVERN_TEST_URL}/geokoding"
+      params:
+        kommunenummer: 3413
+        gardsnummer: 325
+        bruksnummer: 2
+        festenummer: 0
+      method: GET
+      timeout: 1
+      headers:
+        content-type: application/json
+    response:
+      status_code: 200
+      json:
+        features:
+          - properties:
+              matrikkelnummertekst: "325/2"
+
+---
+
+test_name: festenummer 1 gir kun festegrunnen
+
+strict:
+  - headers:off
+  - json:off
+
+stages:
+  - name: get
+    request:
+      url: "{tavern.env_vars.TAVERN_TEST_URL}/geokoding"
+      params:
+        matrikkelnummer: '3413-325/2/1'
+      method: GET
+      timeout: 1
+      headers:
+        content-type: application/json
+    response:
+      status_code: 200
+      json:
+        features:
+          - properties:
+              matrikkelnummertekst: "325/2/1"
+
+---
+
 test_name: Hovedteig først. Treff på flere eiendom med flere teiger
 
 strict:
