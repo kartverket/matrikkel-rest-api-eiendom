@@ -354,7 +354,7 @@ test_name: festenummer 0 som eget søkeparameter gir kun grunneiendommen
 
 strict:
   - headers:off
-  - json:off
+  - json:on
 
 stages:
   - name: get
@@ -372,9 +372,24 @@ stages:
     response:
       status_code: 200
       json:
+        type: 'FeatureCollection'
         features:
-          - properties:
+          - type: 'Feature'
+            properties:
+              kommunenummer: '3413'
+              gardsnummer: 325
+              bruksnummer: 2
+              festenummer: 0
+              seksjonsnummer: !anything
+              hovedområde: !anything
+              lokalid: !anything
+              oppdateringsdato: !anything
+              teigmedflerematrikkelenheter: !anything
+              uregistrertjordsameie: !anything
+              objekttype: 'Teig'
               matrikkelnummertekst: "325/2"
+              nøyaktighetsklasseteig: !anything
+            geometry: !anything
 
 ---
 
@@ -382,7 +397,7 @@ test_name: festenummer 1 gir kun festegrunnen
 
 strict:
   - headers:off
-  - json:off
+  - json:on
 
 stages:
   - name: get
@@ -397,9 +412,24 @@ stages:
     response:
       status_code: 200
       json:
+        type: 'FeatureCollection'
         features:
-          - properties:
+          - type: 'Feature'
+            properties:
+              kommunenummer: '3413'
+              gardsnummer: 325
+              bruksnummer: 2
+              festenummer: 1
+              seksjonsnummer: !anything
+              hovedområde: !anything
+              lokalid: !anything
+              oppdateringsdato: !anything
+              teigmedflerematrikkelenheter: !anything
+              uregistrertjordsameie: !anything
+              objekttype: 'Teig'
               matrikkelnummertekst: "325/2/1"
+              nøyaktighetsklasseteig: !anything
+            geometry: !anything
 
 ---
 
