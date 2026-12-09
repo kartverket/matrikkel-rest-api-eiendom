@@ -18,6 +18,10 @@ updates:
       interval: "daily"
       time: "06:00"
       timezone: "Europe/Oslo"
+    groups:
+      pip-patch:
+        update-types:
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: ".github/workflows"
     schedule:
@@ -25,6 +29,10 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Oslo"
+    groups:
+      github-actions-patch:
+        update-types:
+          - "patch"
     cooldown:
       exclude: # ikke cooldown for interne pakker
         - "kartverket/*"
@@ -36,3 +44,7 @@ updates:
       interval: "daily"
       time: "06:00"
       timezone: "Europe/Oslo"
+    groups:
+      docker-patch:
+        update-types:
+          - "patch"
