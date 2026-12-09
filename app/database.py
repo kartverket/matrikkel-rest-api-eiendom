@@ -14,6 +14,13 @@ logger = logging.getLogger(__name__)
 class DbConn():
     """Connect to the db, perform a query and format the response"""
 
+    EXHAUSTION_MESSAGES = (
+        'too many clients',
+        'remaining connection slots are reserved',
+        'too many connections for role',
+        'too many connections for database',
+    )
+
     def __init__(self, retries=3):
         logger.info('Initializing database connection.')
         self.retries = retries
@@ -40,9 +47,12 @@ class DbConn():
         for attempt in range(1, self.retries + 1):
             try:
                 return psycopg2.connect(*args, **kwargs)
+            except psycopg2.errors.TooManyConnections:
+                raise
             except psycopg2.OperationalError as e:
-                # At connect time "too many clients" is a plain OperationalError
-                if 'too many clients' in str(e).lower():
+                # At connect time connection exhaustion is a plain OperationalError
+                msg = str(e).lower()
+                if any(m in msg for m in self.EXHAUSTION_MESSAGES):
                     raise psycopg2.errors.TooManyConnections(str(e)) from e
                 out_of_time = time.monotonic() - start + delay > max_wait
                 if attempt == self.retries or out_of_time:
