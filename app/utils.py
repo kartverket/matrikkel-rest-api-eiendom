@@ -151,7 +151,7 @@ class ConstructSql:
     def _create_festenummer_sql(self):
         if self.festenummer is None:
             return
-        if int(self.festenummer) == 0:  # "no festenummer" may be stored as NULL or 0
+        if int(self.festenummer) == 0:  # "0 festenummer" may be stored as NULL or 0
             self.queries.append('(festenummer IS NULL OR festenummer = 0)')
             return
         self.queries.append('festenummer = %s')
@@ -160,7 +160,7 @@ class ConstructSql:
     def _create_seksjonsnummer_sql(self):
         if self.seksjonsnummer is None:
             return
-        if int(self.seksjonsnummer) == 0:  # "no seksjonsnummer" may be stored as NULL or 0
+        if int(self.seksjonsnummer) == 0:  # "0 seksjonsnummer" may be stored as NULL or 0
             self.queries.append('(seksjonsnummer IS NULL OR seksjonsnummer = 0)')
             return
         self.queries.append('seksjonsnummer = %s')
