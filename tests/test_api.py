@@ -15,7 +15,8 @@ def insert_property(
     area_center_wkt="POINT(10 60)",
     area_center_srid=4258,
     area_buffer_m=5,
-    section_number=0,
+    section_number=None,
+    lease_number=None,
     object_type="Teig",
     main_area=True,
     shared_parcel=False,
@@ -45,7 +46,7 @@ def insert_property(
                         noyaktighetsklasseteig
                     )
                     VALUES (
-                        %s, %s, %s, 0, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s, %s,
                         ST_GeomFromText(%s, 4258), %s, %s,
                         ST_Transform(COALESCE(
                             ST_GeomFromText(%s, 25833),
@@ -67,6 +68,7 @@ def insert_property(
                         object_type,
                         farm_number,
                         property_number,
+                        lease_number,
                         section_number,
                         municipality,
                         main_area,
@@ -254,10 +256,110 @@ def test_matrikkelnummer_with_zero_festenummer_returns_section(client, test_data
 
     assert response.status_code == 200
     properties = response.json["features"][0]["properties"]
-    assert properties["festenummer"] == 0
+    assert properties["festenummer"] is None
     assert properties["seksjonsnummer"] == 2
     assert properties["matrikkelnummertekst"] == "6/501/0/2"
     assert properties["lokalid"] == 4001
+
+
+def insert_property_with_leaseholds(database):
+    insert_property(
+        database,
+        local_id=4101,
+        municipality="3413",
+        farm_number=325,
+        property_number=2,
+        parcel_text="325/2",
+    )
+    insert_property(
+        database,
+        local_id=4102,
+        municipality="3413",
+        farm_number=325,
+        property_number=2,
+        lease_number=1,
+        main_area=False,
+        parcel_text="325/2/1",
+    )
+    insert_property(
+        database,
+        local_id=4103,
+        municipality="3413",
+        farm_number=325,
+        property_number=2,
+        lease_number=2,
+        main_area=False,
+        parcel_text="325/2/2",
+    )
+
+
+def test_matrikkelnummer_without_festenummer_returns_property_and_leaseholds(
+    client, test_database
+):
+    insert_property_with_leaseholds(test_database)
+
+    response = client.get(
+        "/eiendom/v1/geokoding",
+        query_string={"matrikkelnummer": "3413-325/2"},
+    )
+
+    assert response.status_code == 200
+    assert sorted(
+        feature["properties"]["lokalid"] for feature in response.json["features"]
+    ) == [4101, 4102, 4103]
+
+
+def test_matrikkelnummer_with_festenummer_zero_excludes_leaseholds(
+    client, test_database
+):
+    insert_property_with_leaseholds(test_database)
+
+    response = client.get(
+        "/eiendom/v1/geokoding",
+        query_string={"matrikkelnummer": "3413-325/2/0"},
+    )
+
+    assert response.status_code == 200
+    assert [
+        feature["properties"]["lokalid"] for feature in response.json["features"]
+    ] == [4101]
+
+
+def test_festenummer_zero_as_individual_field_excludes_leaseholds(
+    client, test_database
+):
+    insert_property_with_leaseholds(test_database)
+
+    response = client.get(
+        "/eiendom/v1/geokoding",
+        query_string={
+            "kommunenummer": 3413,
+            "gardsnummer": 325,
+            "bruksnummer": 2,
+            "festenummer": 0,
+        },
+    )
+
+    assert response.status_code == 200
+    assert [
+        feature["properties"]["lokalid"] for feature in response.json["features"]
+    ] == [4101]
+
+
+def test_matrikkelnummer_with_festenummer_one_returns_only_leasehold(
+    client, test_database
+):
+    insert_property_with_leaseholds(test_database)
+
+    response = client.get(
+        "/eiendom/v1/geokoding",
+        query_string={"matrikkelnummer": "3413-325/2/1"},
+    )
+
+    assert response.status_code == 200
+    assert [
+        feature["properties"]["lokalid"] for feature in response.json["features"]
+    ] == [4102]
 
 
 def test_geokoding_can_return_area_geometry(client, test_database):
@@ -366,7 +468,7 @@ def test_point_search_returns_null_numbers_for_placeholder_matrikkelnummer(
     assert property_["kommunenummer"] == "1119"
     assert property_["gardsnummer"] is None
     assert property_["bruksnummer"] is None
-    assert property_["festenummer"] is 0 # Ikke sikkert denne er helt riktig
+    assert property_["festenummer"] is None
     assert property_["seksjonsnummer"] is None
 
 
@@ -445,7 +547,6 @@ def test_section_without_geometry_falls_back_to_parent_property(client, test_dat
         municipality="3413",
         farm_number=6,
         property_number=518,
-        section_number=0,
         parcel_text="6/518",
     )
     insert_nonmatching_property(test_database, 10002)
@@ -457,7 +558,7 @@ def test_section_without_geometry_falls_back_to_parent_property(client, test_dat
 
     assert response.status_code == 200
     properties = response.json["features"][0]["properties"]
-    assert properties["seksjonsnummer"] == 0
+    assert properties["seksjonsnummer"] is None
     assert properties["matrikkelnummertekst"] == "6/518"
     assert properties["lokalid"] == 10001
 
