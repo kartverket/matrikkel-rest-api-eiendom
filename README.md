@@ -8,12 +8,9 @@ I dette APIet er eiendommer definert som matrikkelenheter med avgrensing i karte
 - Bygg og deploy skjer vha. build-push-deploy og promote-test-prod workflows.
 
 # Testing
-For å teste lokalt:
-Etter at du har aktivert venv:
-1. installer tavern via dev-requirements.txt-filen:
-2. pip install -r dev_requirements.txt --upgrade
-3. Eksporter url-en til dev-serveren, f.eks.: `export TAVERN_TEST_URL='http://localhost:5000'`
-4. Naviger til integration_tests-mappen og kjør: `tavern-ci test_api.tavern.yaml --tavern-global-cfg=tavern_external_config.yaml`
+Kjør de PostGIS-baserte API-testene med `python -m pytest tests`. Testcontainers starter en egen PostGIS-container, og hver test oppretter sin egen database med testdata. Se [tests/README.md](tests/README.md) for oppsett og detaljer.
+
+`integration_tests/` inneholder de opprinnelige Tavern-scenariene som referanse; dekningen er flyttet til pytest-testene med selvstendige testdata.
 
 # Spørsmål og svar:
 
@@ -37,4 +34,3 @@ Etter at du har aktivert venv:
     - Alt 1: velge ut en seksjon på måfå.
     - Alt 2: Ikke returnere noenting (eiendommen har jo i realiteten ikke noe representasjonspunkt).
     - Alt 3: returnere alt som ligger "under" eiendommen (tror dette er mest brukervennlig)
-
