@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import logging
+import time
 
 from flask import abort
 import psycopg2
@@ -16,7 +17,7 @@ class DbConn():
     def __init__(self):
         logger.info('Initializing database connection.')
         try:
-            self.conn = psycopg2.connect(
+            self.conn = self._connect(
                 dsn=cf.db_uri, user=cf.db_user, password=cf.db_password)
             self.cur = self.conn.cursor()
         except psycopg2.errors.TooManyConnections:
@@ -25,6 +26,22 @@ class DbConn():
             logger.error(
                 "Exception occured while connecting to database: {}".format(e))
             abort(500, "Noe gikk galt, prøv igjen senere")
+
+    @staticmethod
+    def _connect(*args, retries=3, delay=0.5, **kwargs):
+        """Retry short-lived connection failures before giving up."""
+        kwargs.setdefault('connect_timeout', 5)
+        for attempt in range(1, retries + 1):
+            try:
+                return psycopg2.connect(*args, **kwargs)
+            except psycopg2.errors.TooManyConnections:
+                raise
+            except psycopg2.OperationalError as e:
+                if attempt == retries:
+                    raise
+                logger.warning(
+                    f"Database connection failed (attempt {attempt}/{retries}): {e}")
+                time.sleep(delay)
 
     def perform_query_format_response(self, query, userInput=False):
         queryResult = self._execute_query(query, userInput)
