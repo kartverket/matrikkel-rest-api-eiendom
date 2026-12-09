@@ -346,6 +346,50 @@ def test_festenummer_zero_as_individual_field_excludes_leaseholds(
     ] == [4101]
 
 
+def test_festenummer_zero_matches_both_null_and_zero_in_database(
+    client, test_database
+):
+    insert_property(
+        test_database,
+        local_id=4201,
+        municipality="3413",
+        farm_number=326,
+        property_number=3,
+        lease_number=None,
+        parcel_text="326/3",
+    )
+    insert_property(
+        test_database,
+        local_id=4202,
+        municipality="3413",
+        farm_number=326,
+        property_number=3,
+        lease_number=0,
+        main_area=False,
+        parcel_text="326/3",
+    )
+    insert_property(
+        test_database,
+        local_id=4203,
+        municipality="3413",
+        farm_number=326,
+        property_number=3,
+        lease_number=1,
+        main_area=False,
+        parcel_text="326/3/1",
+    )
+
+    response = client.get(
+        "/eiendom/v1/geokoding",
+        query_string={"matrikkelnummer": "3413-326/3/0"},
+    )
+
+    assert response.status_code == 200
+    assert sorted(
+        feature["properties"]["lokalid"] for feature in response.json["features"]
+    ) == [4201, 4202]
+
+
 def test_matrikkelnummer_with_festenummer_one_returns_only_leasehold(
     client, test_database
 ):
